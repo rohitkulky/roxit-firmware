@@ -1,0 +1,63 @@
+[package]
+name = "roxit-fw"
+version = "0.1.0"
+authors = ["Rohit Kulkarni <rohitkulky@hotmail.com>"]
+edition = "2021"
+resolver = "2"
+rust-version = "1.77"
+
+[[bin]]
+name = "roxit-fw"
+harness = false # do not use the built-in cargo test harness -> resolve rust-analyzer errors
+
+[profile.release]
+opt-level = "s"
+
+[profile.dev]
+debug = true    # Symbols are nice, and they don't increase the size on Flash
+opt-level = "s"
+
+[features]
+default = ["display-sh8601"]
+
+experimental = ["esp-idf-svc/experimental"]
+
+# ── Per-peripheral feature flags ─────────────────────────────────────
+# Each peripheral gets its own feature. These can be enabled individually
+# or composed into a device profile below.
+#
+#   cargo build --features display-sh8601,touch-ft3x68
+#
+base-esp32s3    = []                     # Base MCU selection (ESP32-S3)
+display-sh8601  = ["dep:sh8601-rs"]      # SH8601 AMOLED display driver
+touch-ft3x68   = ["dep:ft3x68-rs"]      # FT3x68 capacitive touch driver
+
+# ── Device profile feature flags ─────────────────────────────────────
+# Composite features that pull in all peripherals for a specific board.
+#
+#   cargo build --features ws-1_8-amoled-touch-esp32s3
+#
+ws-1_8-amoled-touch-esp32s3 = ["base-esp32s3", "display-sh8601", "touch-ft3x68"]
+
+[dependencies]
+log = "0.4"
+esp-idf-svc = { version = "0.52", features = ["alloc"] }
+anyhow = "1"
+
+# Device-specific drivers (optional — pulled in by device feature flags)
+# NOTE: These are used WITHOUT the waveshare_18_amoled feature because the
+# bare-metal esp-hal examples bundled in those crates are incompatible with
+# the std/ESP-IDF build target. We implement ControllerInterface/ResetInterface
+# ourselves using esp-idf-hal + esp-idf-sys in src/drivers/.
+sh8601-rs = { version = "0.1", optional = true }     # SH8601 AMOLED display driver
+ft3x68-rs = { version = "0.1", optional = true }     # FT3x68 capacitive touch driver
+
+embedded-graphics = "0.8"
+profont = "0.7"
+embedded-hal = "1.0.0"
+embedded-graphics-core = "0.4.0"
+document-features = "0.2.12"
+esp-idf-hal = "*"
+
+[build-dependencies]
+embuild = "0.33"

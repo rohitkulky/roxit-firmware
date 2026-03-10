@@ -1,0 +1,6 @@
+/.vscode
+/.embuild
+/target
+/Cargo.lock
+eim_config.toml
+roxit_*.zip
